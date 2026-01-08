@@ -35,13 +35,12 @@ yellow = (255,255,0)
 green = (0,255,0)
 blue = (0,0,255)
 purple = (128,0,128)
-# Board
-board = [[5,5,5,5,5],
-         [4,4,4,4,4],
-         [3,3,3,3,3],
-         [2,2,2,2,2],
-         [1,1,1,1,1]]
-
+# Board (fijo y random)
+#fijo
+#board = [[5,5,5,5,5],[4,4,4,4,4],[3,3,3,3,3],[2,2,2,2,2],[1,1,1,1,1]]
+#random 
+board = []
+create_new = True
 #Diccionario de colores
 colors = [red,oranje,green,blue,purple]
 
@@ -50,8 +49,16 @@ screen = pygame.display.set_mode((WIDTH, HEIGHT))
 #activacion del juego 
 active = False
 
+#Manejo de puntuacion 
+score = 0
+
 
 front = pygame.font.Font('freesansbold.ttf', 30)
+
+#funcion para crear el tablero
+def create_new_board():
+    board = [[1]]
+    return board
 
 # funcion para pintar cuadros
 def draw_board(board):
@@ -67,13 +74,20 @@ def draw_board(board):
                 right = pygame.rect.Rect(((j * 100) + 97, i * 40), (37 ,1))
 
                 board_squares.append([top, bot, left, right, (i,j)])
-    return board_squares
+
+
+    return board_squares 
 
 run = True
 while run: 
     #Relleno de la pantalla 
     screen.fill(black)
     timer.tick(fps)
+    if create_new == True:
+        #crear el tablero
+        board = create_new_board()
+        create_new = False
+
     #Dibuar pantalla 
     squares = draw_board(board)
 
@@ -110,18 +124,85 @@ while run:
         # top , bot , left , right , coordenadas
         if ball.colliderect(squares[i][0]) or ball.colliderect(squares[i][1]): 
             ball_y_direction *= -1
-            board[squares[i][1][0]][squares[i][1][1]] -= 1
-        if ball.colliderect(squares[i][2]) or ball.colliderect(squares[i][3]): 
-            ball_y_direction *= -1
-            board[squares[i][1][0]][squares[i][1][1]] -= 1
+            board[squares[i][4][0]][squares[i][4][1]] -= 1
+            score += 100 #puntuacion
+            print(len(squares))
 
+        if ((ball.colliderect(squares[i][2])) and ball_x_direction == 1) or \
+                ((ball.colliderect(squares[i][3])) and ball_x_direction == -1): 
+            ball_x_direction *= -1
+            board[squares[i][4][0]][squares[i][4][1]] -= 1
+            score += 100 #puntuacion
+            print(len(squares))
+
+
+
+
+
+    # Dinamica de la pelota
     if ball.colliderect(player): 
+
+        if player_direction == ball_x_direction:
+            ball_x_speed += 1
+        elif player_direction == -ball_x_direction and ball_x_speed > 1:
+            ball_x_speed -= 1
+        elif player_direction == -ball_x_direction and ball_x_speed == 1:
+            ball_x_direction *= -1
+
         ball_y_direction *= -1
+
+
     #Movimiento de la pelota
     ball_y += ball_y_direction * ball_y_speed
     ball_x += ball_x_direction * ball_x_speed
     #Movimiento del jugador
     player_x += player_direction * player_speed
+    #Pelota contra el techo 
+    if ball_y <= 10:
+        ball_y = 10
+        ball_y_direction *= -1
+
+    #Como ganar
+
+
+    #Como perder
+
+    
+    if len(squares) == 0: 
+        final_text = front.render(f"Ganaste! tu puntaje es: {score}", True, (255, 255, 255))
+        text_rect = final_text.get_rect(center=(WIDTH//2, HEIGHT//2))
+        # active_text = front.render("presiona espacio para jugar de nuevo", True, (255, 255, 255))
+        screen.blit(final_text, text_rect)
+        active = False
+        player_x = 190
+        ball_x_direction = 0
+        ball_y_direction = 0
+        ball_x = WIDTH//2
+        ball_y = HEIGHT - 30
+
+    if ball_y >= HEIGHT - 10:
+        score = 0
+        active = False
+        player_x = 190
+        ball_x_direction = 0
+        ball_y_direction = 0
+        ball_x = WIDTH//2
+        ball_y = HEIGHT - 30
+        ball_x_speed = 4
+        ball_y_speed = 4  
+        #creacion nuevo tablero
+        create_new = True
+
+
+    # Aumento de puntuacion
+    score_text = front.render(f"Score: {score}", True, (255, 255, 255))
+    screen.blit(score_text, (10 ,5))
+
+    if not active:
+        active_text = front.render("Presiona espacio para jugar", True, (255, 255, 255))    
+        text_rect = active_text.get_rect(center=(WIDTH//2, HEIGHT//2))
+        
+        screen.blit(active_text,text_rect)
 
     pygame.display.flip()
 pygame.quit()
