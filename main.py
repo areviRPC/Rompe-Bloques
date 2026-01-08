@@ -57,7 +57,13 @@ front = pygame.font.Font('freesansbold.ttf', 30)
 
 #funcion para crear el tablero
 def create_new_board():
-    board = [[1]]
+    board = []
+    rows = random.randint(4,8)
+    for i in range(rows):
+        row = []
+        for j in range(5):
+            row.append(random.randint(0,5))
+        board.append(row)
     return board
 
 # funcion para pintar cuadros
@@ -168,19 +174,8 @@ while run:
     #Como perder
 
     
-    if len(squares) == 0: 
-        final_text = front.render(f"Ganaste! tu puntaje es: {score}", True, (255, 255, 255))
-        text_rect = final_text.get_rect(center=(WIDTH//2, HEIGHT//2))
-        # active_text = front.render("presiona espacio para jugar de nuevo", True, (255, 255, 255))
-        screen.blit(final_text, text_rect)
-        active = False
-        player_x = 190
-        ball_x_direction = 0
-        ball_y_direction = 0
-        ball_x = WIDTH//2
-        ball_y = HEIGHT - 30
 
-    if ball_y >= HEIGHT - 10:
+    if ball_y >= HEIGHT - 10 or len(squares) == 0:
         score = 0
         active = False
         player_x = 190
